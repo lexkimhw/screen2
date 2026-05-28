@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>렉스김어학원 - 상담 안내 전광판</title>
+    <title>렉스김어학원 - 종합 상담 안내 전광판</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
-        body { font-family: 'Noto Sans KR', sans-serif; background-color: #0f172a; select: none; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #0f172a; user-select: none; }
         .blink { animation: blink-animation 1.5s infinite; }
         @keyframes blink-animation { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
     </style>
@@ -17,43 +17,67 @@
 <body class="text-white min-h-screen flex flex-col p-6 overflow-hidden">
 
     <div id="setupScreen" class="fixed inset-0 bg-slate-950 z-[999] flex flex-col items-center justify-center p-6 overflow-y-auto">
-        <div class="bg-slate-900 border border-slate-800 p-8 rounded-[2.5rem] w-full max-w-4xl shadow-2xl">
-            <div class="text-center mb-8">
-                <span class="text-blue-400 font-black text-sm tracking-widest uppercase bg-blue-950 px-4 py-1.5 rounded-full border border-blue-900">Setup Mode</span>
-                <h2 class="text-3xl font-black mt-3 text-slate-100">상담 스크린 좌/우 선생님 자리 설정</h2>
-                <p class="text-sm text-slate-400 mt-2">각 위치에 배치될 선생님을 미리 지정해 주세요. 지정된 자리에 실시간 호출이 매핑됩니다.</p>
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-[2.5rem] w-full max-w-5xl shadow-2xl">
+            <div class="text-center mb-6">
+                <span class="text-blue-400 font-black text-sm tracking-widest uppercase bg-blue-950 px-4 py-1.5 rounded-full border border-blue-900">Advanced Setup Mode</span>
+                <h2 class="text-3xl font-black mt-3 text-slate-100">상담 스크린 및 특별 강의실 설정 (총 8명 안내)</h2>
+                <p class="text-sm text-slate-400 mt-2">6명의 기본 자리와 특별 안내(원장님/Class4) 대상 및 노출 여부를 설정하세요.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div class="space-y-4 bg-slate-950/50 p-5 rounded-2xl border border-slate-800/60">
-                    <h3 class="text-base font-black text-blue-400 flex items-center gap-2">⬅️ 좌측 상담석 설정</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 p-5 bg-slate-950/80 rounded-2xl border border-amber-500/20">
+                <div class="flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <div class="space-y-1">
+                        <label class="flex items-center gap-2 font-black text-amber-400 text-base">
+                            <input type="checkbox" id="use-director" class="w-5 h-5 rounded accent-amber-500" checked onchange="toggleSelectDisable('use-director', 'set-director')">
+                            👑 원장님 상담 안내 활성화
+                        </label>
+                        <p class="text-xs text-slate-400 pl-7">호출 시 "5층 상담실로 이동"으로 안내됩니다.</p>
+                    </div>
+                    <select id="set-director" class="setup-select bg-slate-950 border border-slate-700 text-sm font-bold p-2.5 rounded-xl outline-none focus:border-amber-500 w-44"></select>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <div class="space-y-1">
+                        <label class="flex items-center gap-2 font-black text-emerald-400 text-base">
+                            <input type="checkbox" id="use-class4" class="w-5 h-5 rounded accent-emerald-500" checked onchange="toggleSelectDisable('use-class4', 'set-class4')">
+                            🏫 Class4 교실 상담 활성화
+                        </label>
+                        <p class="text-xs text-slate-400 pl-7">호출 시 "Class4 교실로 이동"으로 안내됩니다.</p>
+                    </div>
+                    <select id="set-class4" class="setup-select bg-slate-950 border border-slate-700 text-sm font-bold p-2.5 rounded-xl outline-none focus:border-emerald-500 w-44"></select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="space-y-3 bg-slate-950/50 p-5 rounded-2xl border border-slate-800/60">
+                    <h3 class="text-sm font-black text-blue-400 flex items-center gap-2">⬅️ 좌측 기본 상담석 설정</h3>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">좌측 상단 자리</label>
-                        <select id="set-slot-0" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-3 rounded-xl outline-none focus:border-blue-500"></select>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">좌측 상단 자리 (Slot 0)</label>
+                        <select id="set-slot-0" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-2.5 rounded-xl outline-none focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">좌측 중간 자리</label>
-                        <select id="set-slot-1" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-3 rounded-xl outline-none focus:border-blue-500"></select>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">좌측 중간 자리 (Slot 1)</label>
+                        <select id="set-slot-1" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-2.5 rounded-xl outline-none focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">좌측 하단 자리</label>
-                        <select id="set-slot-2" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-3 rounded-xl outline-none focus:border-blue-500"></select>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">좌측 하단 자리 (Slot 2)</label>
+                        <select id="set-slot-2" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-2.5 rounded-xl outline-none focus:border-blue-500"></select>
                     </div>
                 </div>
 
-                <div class="space-y-4 bg-slate-950/50 p-5 rounded-2xl border border-slate-800/60">
-                    <h3 class="text-base font-black text-indigo-400 flex items-center gap-2">➡️ 우측 상담석 설정</h3>
+                <div class="space-y-3 bg-slate-950/50 p-5 rounded-2xl border border-slate-800/60">
+                    <h3 class="text-sm font-black text-indigo-400 flex items-center gap-2">➡️ 우측 기본 상담석 설정</h3>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">우측 상단 자리</label>
-                        <select id="set-slot-3" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-3 rounded-xl outline-none focus:border-blue-500"></select>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">우측 상단 자리 (Slot 3)</label>
+                        <select id="set-slot-3" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-2.5 rounded-xl outline-none focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">우측 중간 자리</label>
-                        <select id="set-slot-4" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-3 rounded-xl outline-none focus:border-blue-500"></select>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">우측 중간 자리 (Slot 4)</label>
+                        <select id="set-slot-4" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-2.5 rounded-xl outline-none focus:border-blue-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-1">우측 하단 자리</label>
-                        <select id="set-slot-5" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-3 rounded-xl outline-none focus:border-blue-500"></select>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">우측 하단 자리 (Slot 5)</label>
+                        <select id="set-slot-5" class="setup-select w-full bg-slate-900 border border-slate-700 text-sm font-bold text-white p-2.5 rounded-xl outline-none focus:border-blue-500"></select>
                     </div>
                 </div>
             </div>
@@ -68,51 +92,61 @@
     <header class="flex justify-between items-center bg-slate-900 border border-slate-800 p-4 rounded-2xl mb-4 shadow-xl">
         <div class="flex items-center gap-4">
             <span class="text-2xl font-black tracking-tight text-blue-400">LEX KIM ENGLISH</span>
-            <h1 class="text-xl font-bold border-l border-slate-700 pl-4 text-slate-200">실시간 상담 안내 전광판</h1>
+            <h1 class="text-xl font-bold border-l border-slate-700 pl-4 text-slate-200">실시간 상담 안내 전광판 (8인 체제)</h1>
         </div>
         <button onclick="backToSetup()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs p-2.5 px-4 rounded-xl border border-slate-700 transition-all flex items-center gap-1.5">
-            ⚙️ 자리 재설정
+            ⚙️ 자리 및 특별 안내 재설정
         </button>
     </header>
 
-    <main class="grid grid-cols-2 grid-rows-3 gap-6 flex-1 text-slate-900">
+
+    <main class="flex flex-col gap-4 flex-1 overflow-hidden text-slate-900">
         
-        <div id="slot-0" class="bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
-            <div class="absolute top-4 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">좌측 상단</div>
-            <div class="slot-teacher absolute top-4 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
-            <div class="slot-content text-center w-full"></div>
+        <div id="special-container" class="grid grid-cols-2 gap-4 h-1/4 min-h-[140px]">
+            <div id="slot-director" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-amber-600/30 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-amber-950 text-amber-400 text-xs font-black px-3 py-1 rounded-full border border-amber-900">👑 원장실 (5층)</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
+            <div id="slot-class4" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-emerald-600/30 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-emerald-950 text-emerald-400 text-xs font-black px-3 py-1 rounded-full border border-emerald-900">🏫 Class 4 교실</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
         </div>
 
-        <div id="slot-3" class="bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
-            <div class="absolute top-4 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">우측 상단</div>
-            <div class="slot-teacher absolute top-4 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
-            <div class="slot-content text-center w-full"></div>
+        <div id="basic-grid" class="grid grid-cols-2 grid-rows-3 gap-4 flex-1">
+            <div id="slot-0" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">좌측 상단</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
+            <div id="slot-3" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">우측 상단</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
+            <div id="slot-1" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">좌측 중간</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
+            <div id="slot-4" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">우측 중간</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
+            <div id="slot-2" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">좌측 하단</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
+            <div id="slot-5" class="bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
+                <div class="absolute top-3 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">우측 하단</div>
+                <div class="slot-teacher absolute top-3 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
+                <div class="slot-content text-center w-full"></div>
+            </div>
         </div>
-
-        <div id="slot-1" class="bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
-            <div class="absolute top-4 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">좌측 중간</div>
-            <div class="slot-teacher absolute top-4 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
-            <div class="slot-content text-center w-full"></div>
-        </div>
-
-        <div id="slot-4" class="bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
-            <div class="absolute top-4 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">우측 중간</div>
-            <div class="slot-teacher absolute top-4 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
-            <div class="slot-content text-center w-full"></div>
-        </div>
-
-        <div id="slot-2" class="bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
-            <div class="absolute top-4 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">좌측 하단</div>
-            <div class="slot-teacher absolute top-4 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
-            <div class="slot-content text-center w-full"></div>
-        </div>
-
-        <div id="slot-5" class="bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-500 relative opacity-40">
-            <div class="absolute top-4 left-4 bg-slate-900 text-slate-400 text-xs font-bold px-3 py-1 rounded-full border border-slate-800">우측 하단</div>
-            <div class="slot-teacher absolute top-4 right-4 text-xs font-black text-slate-500 tracking-wider"></div>
-            <div class="slot-content text-center w-full"></div>
-        </div>
-
     </main>
 
     <script>
@@ -123,8 +157,29 @@
         let appointmentData = {};
         let teacherList = [];
         
-        // 6개 슬롯에 매핑된 고정 선생님 명단 (0:좌상, 1:좌중, 2:좌하, 3:우상, 4:우중, 5:우하)
-        let slotConfig = { 0: "", 1: "", 2: "", 3: "", 4: "", 5: "" };
+        // 확장된 슬롯 설정 구조 오브젝트
+        let slotConfig = { 
+            0: "", 1: "", 2: "", 3: "", 4: "", 5: "",
+            director: "",
+            class4: ""
+        };
+
+        // 활성화 플래그 (유/무 체크박스 상태 저장)
+        let statusConfig = {
+            director: true,
+            class4: true
+        };
+
+        // 체크박스 제어용 보조 함수 (비활성화 시 드롭다운 흐리게 만들기)
+        function toggleSelectDisable(chkId, selectId) {
+            const chk = document.getElementById(chkId);
+            const sel = document.getElementById(selectId);
+            if(!chk.checked) {
+                sel.classList.add('opacity-30');
+            } else {
+                sel.classList.remove('opacity-30');
+            }
+        }
 
         // 1. 초기 실행시 Firebase 등록된 모든 선생님 목록 가져와서 셀렉트박스 채우기
         db.ref('settings/teachers').once('value', snap => {
@@ -133,9 +188,9 @@
             Object.values(teachers).forEach(t => { if(t.name) nameSet.add(t.name); });
             teacherList = Array.from(nameSet).sort();
 
-            // 6개 셋업용 드롭다운 초기 세팅
+            // 모든 셋업용 드롭다운 목록 생성 및 초기화
             const selects = document.querySelectorAll('.setup-select');
-            selects.forEach((select, i) => {
+            selects.forEach((select) => {
                 select.innerHTML = '<option value="">-- 선생님 지정 안 함 --</option>';
                 teacherList.forEach(name => {
                     const opt = document.createElement('option');
@@ -143,13 +198,21 @@
                     opt.innerText = name + " 선생님";
                     select.appendChild(opt);
                 });
-                
-                // 편의상 기본값 자동 배정 처리 (선생님 많을 경우 순서대로 선택 자동 지원)
-                if(teacherList[i]) select.value = teacherList[i];
             });
+
+            // 원장님 기본값 자동 매핑 편의기능 (명단에 '원장님'이 존재할 경우 자동 선택)
+            const directorSelect = document.getElementById('set-director');
+            const foundDirector = teacherList.find(name => name.includes('원장'));
+            if(foundDirector) directorSelect.value = foundDirector;
+
+            // 기존 6개 드롭다운 기본값 자동 매핑 처리
+            for(let i = 0; i < 6; i++) {
+                const select = document.getElementById(`set-slot-${i}`);
+                if(teacherList[i]) select.value = teacherList[i];
+            }
         });
 
-        // 2. 실시간 데이터베이스 연동 연동 시작
+        // 2. 실시간 데이터베이스 연동 시작
         db.ref('appointments').on('value', snap => {
             appointmentData = snap.val() || {};
             renderScreen();
@@ -157,9 +220,37 @@
 
         // 3. 셋업 화면 완료 버튼 눌렀을 때 작동하는 함수
         function startScreenDisplay() {
+            // 기본 6개 좌석 정보 수집
             for (let i = 0; i < 6; i++) {
-                const val = document.getElementById(`set-slot-${i}`).value;
-                slotConfig[i] = val; // 관리자가 고정 설정한 선생님 이름 저장
+                slotConfig[i] = document.getElementById(`set-slot-${i}`).value;
+            }
+            
+            // 특별 매핑 및 유/무 사용 여부 상태 수집
+            statusConfig.director = document.getElementById('use-director').checked;
+            statusConfig.class4 = document.getElementById('use-class4').checked;
+            
+            slotConfig.director = document.getElementById('set-director').value;
+            slotConfig.class4 = document.getElementById('set-class4').value;
+
+            // 특별 영역 화면 유연성 배치 처리 (둘 다 비활성화 상태면 아예 공간을 숨김)
+            const specialContainer = document.getElementById('special-container');
+            const slotDirDiv = document.getElementById('slot-director');
+            const slotC4Div = document.getElementById('slot-class4');
+
+            if (!statusConfig.director && !statusConfig.class4) {
+                specialContainer.classList.add('hidden');
+            } else {
+                specialContainer.classList.remove('hidden');
+                
+                // 개별 유/무 체크 상태에 따른 그리드 조율 및 가시성 토글
+                if(!statusConfig.director) slotDirDiv.classList.add('hidden'); else slotDirDiv.classList.remove('hidden');
+                if(!statusConfig.class4) slotC4Div.classList.add('hidden'); else slotC4Div.classList.remove('hidden');
+                
+                if(statusConfig.director && statusConfig.class4) {
+                    specialContainer.className = "grid grid-cols-2 gap-4 h-1/4 min-h-[140px]";
+                } else {
+                    specialContainer.className = "grid grid-cols-1 gap-4 h-1/4 min-h-[140px]";
+                }
             }
             
             // 셋업 모달 감추기
@@ -172,31 +263,38 @@
             document.getElementById('setupScreen').classList.remove('hidden');
         }
 
-        // 5. 핵심 전광판 표기 제어 로직
+        // 5. 핵심 전광판 표기 제어 로직 (총 8개 슬롯 연산 지원)
         function renderScreen() {
-            // 6개의 고정 슬롯을 순회하며 화면을 갱신
-            for (let i = 0; i < 6; i++) {
-                const slotDiv = document.getElementById(`slot-${i}`);
+            // 모든 타겟 키 정의 (0~5번 기본 고정석 + 특별석 2개)
+            const targetSlots = ['0', '1', '2', '3', '4', '5', 'director', 'class4'];
+
+            targetSlots.forEach(key => {
+                const slotDiv = document.getElementById(`slot-${key}`);
+                if (!slotDiv) return;
+
                 const contentDiv = slotDiv.querySelector('.slot-content');
                 const nameDiv = slotDiv.querySelector('.slot-teacher');
-                
-                const assignedTeacher = slotConfig[i]; // 해당 자리에 고정된 선생님 이름
+                const assignedTeacher = slotConfig[key];
 
+                // 예외처리: 유/무 상태가 꺼져있는 특수 안내관련 슬롯 패스
+                if ((key === 'director' && !statusConfig.director) || (key === 'class4' && !statusConfig.class4)) {
+                    return;
+                }
+
+                // 선생님이 지정 안 된 빈 슬롯인 경우
                 if (!assignedTeacher) {
-                    // 선생님이 지정 안 된 빈 슬롯인 경우
-                    slotDiv.className = "bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-950 flex flex-col justify-center items-center opacity-20 relative";
+                    slotDiv.className = "bg-slate-950 rounded-[2rem] p-4 border-2 border-slate-950 flex flex-col justify-center items-center opacity-20 relative";
                     nameDiv.innerText = "미지정";
                     contentDiv.innerHTML = `<div class="text-slate-800 font-bold text-sm">운영하지 않는 자리</div>`;
-                    continue;
+                    return;
                 }
 
                 // 현재 이 슬롯에 매핑된 선생님 이름 우측상단 라벨에 업데이트
                 nameDiv.innerText = `${assignedTeacher} T 자리`;
-                nameDiv.className = "slot-teacher absolute top-4 right-4 text-xs font-black text-slate-400 bg-slate-900/60 px-2 py-0.5 rounded border border-slate-800";
+                nameDiv.className = "slot-teacher absolute top-3 right-4 text-xs font-black text-slate-400 bg-slate-900/60 px-2 py-0.5 rounded border border-slate-800";
 
-                // Firebase 원본 데이터를 탐색하여, '이 선생님'이 스크린호출(check=true) 한 데이터가 있는지 조회
+                // Firebase 원본 데이터를 탐색하여 호출(check=true) 내역 검색
                 let calledData = null;
-
                 Object.keys(appointmentData).forEach(appKey => {
                     const app = appointmentData[appKey];
                     if (app.items && Array.isArray(app.items)) {
@@ -214,7 +312,11 @@
 
                 // 호출된 데이터가 없는 경우 ➔ 고정석 대기 모드 UI
                 if (!calledData) {
-                    slotDiv.className = "bg-slate-950 rounded-[2rem] p-6 border-2 border-slate-900 flex flex-col justify-center items-center transition-all duration-300 relative opacity-40";
+                    let borderClass = "border-slate-900";
+                    if(key === 'director') borderClass = "border-amber-950";
+                    if(key === 'class4') borderClass = "border-emerald-950";
+
+                    slotDiv.className = `bg-slate-950 rounded-[2rem] p-4 border-2 ${borderClass} flex flex-col justify-center items-center transition-all duration-300 relative opacity-40`;
                     contentDiv.innerHTML = `
                         <div class="text-blue-400/80 font-black text-xl mb-1">${assignedTeacher} 선생님</div>
                         <div class="text-slate-600 font-bold text-sm tracking-wider">상담 대기 중</div>
@@ -222,28 +324,44 @@
                 } 
                 // 호출 데이터가 활성화된 경우 ➔ 화려한 알림 전광판 카드 UI 변환
                 else {
-                    slotDiv.className = "bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 rounded-[2rem] p-6 border-4 border-blue-500 flex flex-col justify-center items-center transition-all duration-500 relative shadow-2xl shadow-blue-500/20";
+                    let bgGradient = "from-blue-950 via-slate-900 to-indigo-950";
+                    let borderStroke = "border-blue-500 shadow-blue-500/20";
+                    let targetLocationText = "📢 지금 선생님 자리로 이동 부탁 드립니다."; // 기본 문구
+
+                    // 요구사항: 원장님 및 Class4 커스텀 목적지 메시지 분기 필터링
+                    if (key === 'director') {
+                        bgGradient = "from-amber-950 via-slate-900 to-slate-950";
+                        borderStroke = "border-amber-500 shadow-amber-500/30";
+                        targetLocationText = "👑 [5층 상담실]로 이동 부탁 드립니다.";
+                    } else if (key === 'class4') {
+                        bgGradient = "from-emerald-950 via-slate-900 to-slate-950";
+                        borderStroke = "border-emerald-500 shadow-emerald-500/30";
+                        targetLocationText = "🏫 [Class 4 교실]로 이동 부탁 드립니다.";
+                    }
+
+                    slotDiv.className = `bg-gradient-to-br ${bgGradient} rounded-[2rem] p-4 border-4 ${borderStroke} flex flex-col justify-center items-center transition-all duration-500 relative shadow-2xl`;
                     
+                    // 내부 콘텐츠 동적 렌더링 (폰트 사이즈 컴팩트 최적화)
                     contentDiv.innerHTML = `
-                        <div class="text-blue-300 font-black text-xl tracking-wide mb-3 bg-blue-900/40 px-4 py-1 rounded-full inline-block border border-blue-700/30">
+                        <div class="text-blue-300 font-black text-lg tracking-wide mb-2 bg-blue-900/40 px-4 py-0.5 rounded-full inline-block border border-blue-700/30">
                             ${assignedTeacher} 선생님
                         </div>
                         
-                        <div class="flex items-center justify-center gap-3 mb-2">
-                            <span class="text-amber-400 font-black text-3xl tracking-tight bg-slate-950 px-3 py-1 rounded-xl border border-amber-500/30">${calledData.time}</span>
-                            <span class="text-white font-black text-lg bg-blue-600 px-3 py-1 rounded-xl shadow-md">${calledData.level}</span>
+                        <div class="flex items-center justify-center gap-3 mb-1">
+                            <span class="text-amber-400 font-black text-2xl tracking-tight bg-slate-950 px-3 py-0.5 rounded-xl border border-amber-500/30">${calledData.time}</span>
+                            <span class="text-white font-black text-base bg-blue-600 px-3 py-0.5 rounded-xl shadow-md">${calledData.level}</span>
                         </div>
 
-                        <div class="text-white font-black text-4xl mt-2 tracking-tight">
+                        <div class="text-white font-black text-3xl mt-1 tracking-tight">
                             ${calledData.enName}
                         </div>
 
-                        <div class="text-emerald-400 font-black text-base mt-4 tracking-tighter blink">
-                            📢 지금 선생님 자리로 이동 부탁 드립니다.
+                        <div class="text-emerald-400 font-black text-base mt-2 tracking-tighter blink">
+                            ${targetLocationText}
                         </div>
                     `;
                 }
-            }
+            });
         }
     </script>
 </body>
